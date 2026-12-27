@@ -154,6 +154,12 @@ describe('a real vitest run', () => {
     expect(caseNamed(report, 'adds numbers').duration).toBeGreaterThan(0);
   });
 
+  it('records metadata through the CommonJS build too', async () => {
+    const report = await runFixture(outputDir);
+    const meta = caseNamed(report, 'records metadata through the CommonJS build');
+    expect(meta.labels).toContainEqual({ name: 'build', value: 'cjs' });
+  });
+
   it('replays the metadata API, including nested steps', async () => {
     const report = await runFixture(outputDir);
     const meta = caseNamed(report, 'records metadata through task.meta');

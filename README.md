@@ -23,7 +23,7 @@ npm install --save-dev @qualflare/vitest
 ```
 
 Requires `vitest` `>=3.0.0` (installed separately as a peer dependency) and Node `>=18` (Vitest 4
-itself requires Node `>=20`). You also need
+itself requires Node `>=20`, and Vitest 5 Node `>=22.12`). You also need
 [`@qualflare/cli`](https://github.com/Qualflare/qualflare-cli) **v0.1.24 or newer**. v0.1.18 was the
 first release that recognised `vitest` as a framework (an older CLI silently labels your suites
 `generic`), and v0.1.24 is the first that reads `localImagePath` — image attachments are now written
@@ -32,8 +32,8 @@ an attachment with neither content nor a storage key, which the server records f
 as an undownloadable placeholder.
 
 The peer range is deliberately open-ended rather than capped at a known-good version, so a new
-Vitest release never hard-blocks `npm install` for you. 3.0, 3.2 and 4.x are exercised in CI against
-a real `vitest run`; newer versions are untested but not refused — please
+Vitest release never hard-blocks `npm install` for you. 3.0, 3.2, 4.0, 4.1 and 5.1 are exercised
+in CI against a real `vitest run`; newer versions are untested but not refused — please
 [open an issue](https://github.com/Qualflare/qualflare-vitest/issues) if one misbehaves.
 
 Vitest 2 and earlier are **not** supported: the reporter is built on the Reported Tasks API

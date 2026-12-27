@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 
-import { qualflare } from '../../../../../src/index.js';
+import { qualflare } from '../../../../../dist/index.js';
 
 test('records metadata through task.meta', async () => {
   qualflare.label('team', 'platform');

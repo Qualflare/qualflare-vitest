@@ -1,6 +1,6 @@
 import { test } from 'vitest';
 
-import { qualflare } from '../../../../../src/index.js';
+import { qualflare } from '../../../../../dist/index.js';
 
 // A REAL PNG header, not arbitrary bytes. The reporter derives the MIME type
 // from the declared type here (a buffer has no filename), but the CLI's upload

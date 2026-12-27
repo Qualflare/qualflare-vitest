@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.4.3
+
+### Fixed
+
+- **Works with Vitest 5.** Vitest 5 removed the `vitest/suite` entry that this package imported. With
+  `qualflareReporter()` in the config, Vitest did not start; with the reporter's name in the config,
+  every test file that imports `qualflare` failed. The metadata API now finds the running test through
+  Vitest's current API, and in another way on 3.0 to 4.0. Nothing changes in how you use it.
+
+### Changed
+
+- Vitest 4.1 no longer prints `Importing from "vitest/suite" is deprecated` because of this package.
+
 ## 0.4.2
 
 Package metadata only — no code change, and nothing to do if you are already on

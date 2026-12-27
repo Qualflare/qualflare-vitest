@@ -15,4 +15,8 @@ export default defineConfig({
   splitting: false,
   shims: false,
   define: { __PACKAGE_VERSION__: JSON.stringify(pkg.version) },
+  // CommonJS has no top-level await; see src/runtime/current-test.ts.
+  esbuildOptions(options, { format }) {
+    options.define = { ...options.define, __CJS__: String(format === 'cjs') };
+  },
 });
