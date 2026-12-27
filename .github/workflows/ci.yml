@@ -46,7 +46,7 @@ jobs:
         # touched — add a leg when Vitest ships a notable minor; the range
         # itself needs no edit.
         #
-        # The three legs are chosen to pin the boundaries the code actually
+        # The legs are chosen to pin the boundaries the code actually
         # branches on, not just "old, middle, new":
         #
         #   3.0.x — the declared floor. This is the leg that proves the
@@ -57,9 +57,13 @@ jobs:
         #           so that cannot happen here silently.
         #   3.2.x — the first version WITH annotations(), proving the other
         #           side of that branch.
-        #   4.x   — current.
+        #   4.0.x — the last version without `TestRunner.getCurrentTest()`. The
+        #           metadata API finds the running test another way up to here
+        #           (src/runtime/current-test.ts).
+        #   4.1.x — the first line with it.
+        #   5.x   — current. It dropped `vitest/suite`, which broke 0.4.2.
         #
-        # Node varies with the leg: Vitest 4 requires Node 20+.
+        # Node varies with the leg: Vitest 4 requires Node 20+, Vitest 5 requires 22.12+.
         #
         # `types` is pinned per leg because Vitest 4 declares a peerOptional on
         # @types/node ">=20", while this package's own devDependency is ^18 to
@@ -75,9 +79,15 @@ jobs:
           - vitest: '3.2.7'
             node: '20'
             types: '^18.19.50'
+          - vitest: '4.0.18'
+            node: '22'
+            types: '^22.0.0'
           - vitest: '4.1.10'
             node: '22'
             types: '^22.0.0'
+          - vitest: '5.1.2'
+            node: '24'
+            types: '^24.0.0'
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

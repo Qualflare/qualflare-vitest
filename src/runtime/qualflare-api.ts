@@ -1,8 +1,7 @@
-import { getCurrentTest } from 'vitest/suite';
-
 import { QUALFLARE_META_KEY } from '../shared/constants.js';
 import { logger } from '../shared/logger.js';
 import type { CasePriority, LinkType } from '../shared/types.js';
+import { currentTest } from './current-test.js';
 import type { RuntimeMessage } from './message-types.js';
 
 /**
@@ -22,13 +21,13 @@ import type { RuntimeMessage } from './message-types.js';
  * plain object — no promise, which means no unhandled rejection able to take
  * the user's run down with it.
  *
- * `getCurrentTest()` returns undefined outside a running test (module scope, a
+ * `currentTest()` returns undefined outside a running test (module scope, a
  * `globalSetup`, a stray import). Warn and drop: a metadata call is never
  * worth failing somebody's suite over.
  */
 function send(message: RuntimeMessage): void {
   try {
-    const task = getCurrentTest();
+    const task = currentTest();
     if (!task) {
       logger.warn(`qualflare.${message.type}() was called outside a running test; the call was ignored.`);
       return;

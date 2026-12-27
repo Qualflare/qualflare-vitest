@@ -10,6 +10,8 @@ export default defineConfig({
     // Mirrors tsup.config.ts's `define` — see src/config/version.ts for why
     // this is a build-time constant rather than a runtime read.
     __PACKAGE_VERSION__: JSON.stringify(pkg.version),
+    // Tests run the source as an ES module; see src/runtime/current-test.ts.
+    __CJS__: 'false',
   },
   test: {
     environment: 'node',
