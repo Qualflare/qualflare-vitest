@@ -20,6 +20,22 @@ reporter through `TestCase.artifacts()` / `recordArtifact`, which is 4.x-only an
 `@experimental` in Vitest's own type definitions. Reading it would mean a third version branch on
 top of the two above, for an API that may still change shape. Revisit once it stabilises.
 
+## Concurrent tests in browser mode
+
+With `test.concurrent`, several tests run at the same time, and Vitest itself only knows which one
+started last. The reporter tells them apart with Node's `AsyncLocalStorage`, which browsers do not
+have. In browser mode, `qualflare` calls in a concurrent test are therefore skipped with a warning,
+because a label on the wrong test is worse than none. Status, duration, errors and retries are
+reported as usual, and tests that do not run concurrently are not affected.
+
+The same happens to concurrent tests in three rarer cases:
+
+- The package is loaded with `require()` in a VM pool (`vmThreads`, `vmForks`), where Vitest does not
+  let CommonJS files import anything. Use `import` instead.
+- A concurrent test is the first to load the package, with `await import()` or `require()` in its
+  body. Import it at the top of the file instead.
+- A custom `test.runner` overrides `onBeforeRunTask` without calling `super.onBeforeRunTask()`.
+
 ## Step nesting is preserved, but the count is capped
 
 `qualflare.step()` calls nest, and nesting survives as a `parentIndex` chain. A single test may
