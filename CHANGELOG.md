@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.4
+
+### Fixed
+
+- **Concurrent tests keep their own metadata.** With `test.concurrent`, labels, steps, links and
+  attachments could end up on whichever test had started last, or get lost. Each call now goes to the
+  test that made it, also from its hooks and helpers. You do not have to change your tests.
+- In browser mode, concurrent tests cannot be told apart. Their `qualflare` calls are now skipped with
+  a warning instead of landing on the wrong test. See [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md).
+
 ## 0.4.3
 
 ### Fixed

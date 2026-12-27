@@ -9,16 +9,18 @@ import { qualflare } from '@qualflare/vitest';
 ```
 
 Every call attaches to the **currently running test**, wherever it is made: the test body, a
-`beforeEach`, or a helper several frames deep. Calling one outside a running test (at module load,
-from `globalSetup`, or after a test has finished) logs a warning and is ignored — a metadata call
-must never fail somebody's suite.
+`beforeEach`, or a helper several frames deep. That holds for `test.concurrent` too, except in
+[browser mode](./LIMITATIONS.md#concurrent-tests-in-browser-mode). Calling one outside a running test
+(at module load, from `globalSetup`, or after a test has finished) logs a warning and is ignored — a
+metadata call must never fail somebody's suite.
 
 ## How it works
 
 Vitest runs tests in worker processes and reporters in the main process, with no shared memory. The
-channel back is `task.meta`: the API resolves the running task with `getCurrentTest()` and pushes
-each call onto one namespaced key, which Vitest serialises over RPC. The reporter reads it back as
-`testCase.meta()` and replays it.
+channel back is `task.meta`: the package notes each test as Vitest starts it, and finds it again for
+everything that test does, also when tests overlap. The API pushes each call onto one namespaced key
+of `task.meta`, which Vitest serialises over RPC. The reporter reads it back as `testCase.meta()` and
+replays it.
 
 This is a cleaner channel than the sibling packages get. `@qualflare/playwright` and
 `@qualflare/cucumberjs` both have to smuggle these messages through an attachment under a reserved

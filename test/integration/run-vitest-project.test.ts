@@ -154,6 +154,75 @@ describe('a real vitest run', () => {
     expect(caseNamed(report, 'adds numbers').duration).toBeGreaterThan(0);
   });
 
+  it.each([[[]], [['--pool=vmThreads']], [['--no-isolate', '--no-file-parallelism']]])(
+    'keeps the metadata of concurrent tests apart %j',
+    async (args) => {
+      const report = await runFixture(outputDir, args);
+      for (const name of ['slow', 'quick', 'last']) {
+        const testCase = allCases(report).find((c) => c.name.endsWith(name))!;
+        expect(testCase.labels).toEqual([
+          { name: 'hook', value: name },
+          { name: 'start', value: name },
+          { name: 'end', value: name },
+        ]);
+        expect(testCase.steps).toHaveLength(1);
+        expect(testCase.steps![0]).toMatchObject({
+          name: `step of ${name}`,
+          status: 'passed',
+          parameters: [{ name: 'from', value: name }],
+        });
+      }
+    },
+  );
+
+  it('leaves the fixtures of a test alone', async () => {
+    const report = await runFixture(outputDir);
+    const testCase = allCases(report).find((c) =>
+      c.name.endsWith('is not set up by the reporter'),
+    )!;
+    expect(testCase.status).toBe('passed');
+    expect(testCase.labels).toEqual([{ name: 'own', value: 'fixture' }]);
+  });
+
+  it('does not write to a finished test', async () => {
+    const report = await runFixture(outputDir);
+    const labels = (name: string) =>
+      allCases(report).find((c) => c.name.endsWith(name))!.labels ?? [];
+    expect(labels('starts it')).toEqual([]);
+    expect(labels('writes to the test that uses it')).toEqual([
+      { name: 'from', value: 'later test' },
+    ]);
+  });
+
+  it('keeps metadata from aroundEach on its own test', async () => {
+    const report = await runFixture(outputDir);
+    // Skipped before Vitest 4.1, which brought aroundEach.
+    const cases = allCases(report).filter(
+      (c) => / around (one|two)$/.test(c.name) && c.status !== 'skipped',
+    );
+    for (const testCase of cases) {
+      const name = testCase.name.slice(-'around one'.length);
+      expect(testCase.labels).toEqual([
+        { name: 'before', value: name },
+        { name: 'after', value: name },
+      ]);
+    }
+  });
+
+  it('puts metadata from beforeAll on no concurrent test', async () => {
+    const report = await runFixture(outputDir);
+    const testCase = allCases(report).find((c) => c.name.endsWith('has no label'))!;
+    expect(testCase.labels ?? []).toEqual([]);
+  });
+
+  it('keeps metadata from onTestFailed on its own test', async () => {
+    const report = await runFixture(outputDir);
+    for (const name of ['first', 'second']) {
+      const testCase = allCases(report).find((c) => c.name.endsWith(`onTestFailed of ${name}`))!;
+      expect(testCase.labels).toEqual([{ name: 'failed', value: name }]);
+    }
+  });
+
   it('records metadata through the CommonJS build too', async () => {
     const report = await runFixture(outputDir);
     const meta = caseNamed(report, 'records metadata through the CommonJS build');
@@ -195,10 +264,13 @@ describe('a real vitest run', () => {
     expect(allCases(report).every((c) => c.shardIndex === 0)).toBe(true);
   });
 
-  it.runIf(SUPPORTS_ANNOTATIONS)('reads native annotations when the Vitest version has them', async () => {
-    const report = await runFixture(outputDir);
-    // Nothing in the fixture annotates yet; this asserts the guarded call does
-    // not throw on a version that DOES provide annotations().
-    expect(allCases(report).length).toBeGreaterThan(0);
-  });
+  it.runIf(SUPPORTS_ANNOTATIONS)(
+    'reads native annotations when the Vitest version has them',
+    async () => {
+      const report = await runFixture(outputDir);
+      // Nothing in the fixture annotates yet; this asserts the guarded call does
+      // not throw on a version that DOES provide annotations().
+      expect(allCases(report).length).toBeGreaterThan(0);
+    },
+  );
 });
